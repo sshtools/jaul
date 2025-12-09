@@ -14,8 +14,7 @@ public class ToolboxUpdateService extends AbstractUpdateService {
 	private final App app;
 
 	public ToolboxUpdateService(UpdateableAppContext context, App app) {
-		super(context);
-		
+		super(context, null);
 		this.app = app;
 	}
 

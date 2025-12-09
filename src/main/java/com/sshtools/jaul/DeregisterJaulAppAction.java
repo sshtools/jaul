@@ -2,7 +2,6 @@ package com.sshtools.jaul;
 
 import java.text.MessageFormat;
 
-import com.install4j.api.Util;
 import com.install4j.api.actions.AbstractUninstallAction;
 import com.install4j.api.context.UninstallerContext;
 import com.install4j.api.context.UserCanceledException;

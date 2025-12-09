@@ -11,6 +11,7 @@ import java.util.Optional;
 import java.util.concurrent.ScheduledFuture;
 import java.util.concurrent.TimeUnit;
 import java.util.function.Consumer;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 
 public abstract class AbstractUpdateService implements UpdateService {
@@ -24,9 +25,11 @@ public abstract class AbstractUpdateService implements UpdateService {
 	private Optional<Consumer<String>> onAvailableVersion = Optional.empty();
 	private Optional<Consumer<Boolean>> onBusy = Optional.empty();
 	private boolean checkOnly;
+	private Function<Long, ScheduledFuture<?>> checkScheduler;
 	
-	protected AbstractUpdateService(UpdateableAppContext context) {
+	protected AbstractUpdateService(UpdateableAppContext context, Function<Long, ScheduledFuture<?>> checkScheduler) {
 		this.context = context;
+		this.checkScheduler = checkScheduler;
 		rescheduleCheck();
 	}
 
@@ -62,6 +65,7 @@ public abstract class AbstractUpdateService implements UpdateService {
 		setAvailableVersion(null);
 		scheduleNextCheck();
 	}
+
 
 	@Override
 	public String getAvailableVersion() {
@@ -169,11 +173,22 @@ public abstract class AbstractUpdateService implements UpdateService {
 		if (when > 0) {
 			Logging.info("Scheduling next check for {0} (in {1})",
 					DateFormat.getDateTimeInstance().format(new Date(defer)), when);
-			checkTask = context.getScheduler().schedule(() -> timedCheck(), when, TimeUnit.MILLISECONDS);
+			if(checkScheduler == null)
+				checkTask = context.getScheduler().schedule(() -> timedCheck(), when, TimeUnit.MILLISECONDS);
+			else {
+				checkTask = checkScheduler.apply(when);
+			}
 		} else {
-			if(nonDeferredDelay > 0) 
-				checkTask = context.getScheduler().schedule(() -> timedCheck(), nonDeferredDelay,
-						TimeUnit.MILLISECONDS);
+			if(nonDeferredDelay > 0) {
+
+				if(checkScheduler == null) {
+					checkTask = context.getScheduler().schedule(() -> timedCheck(), nonDeferredDelay,
+							TimeUnit.MILLISECONDS);
+				}
+				else {
+					checkTask = checkScheduler.apply(nonDeferredDelay);
+				}
+			}
 		}
 	}
 
@@ -192,7 +207,8 @@ public abstract class AbstractUpdateService implements UpdateService {
 		onBusy.ifPresent(b -> b.accept(updating));
 	}
 
-	protected final void timedCheck() {
+	@Override
+	public final void timedCheck() {
 		try {
 			update(context.isAutomaticUpdates() ? false : true);
 		} catch (Exception e) {

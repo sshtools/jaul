@@ -38,7 +38,7 @@ public interface UpdateService {
 	public static UpdateService createUpdateService(Optional<App> app, String version, UpdateableAppContext ctx, boolean consoleMode) {
 		try {
 			if ("true".equals(System.getProperty("jaul.dummyUpdates"))) {
-				return new DummyUpdateService(ctx, DummyUpdaterBuilder.builder(), version);
+				return new DummyUpdateService(ctx, DummyUpdaterBuilder.builder(), version, null);
 			}
 			if(app.isPresent()) {
 				return Install4JUpdateService.defaultInstall4JUpdateService(ctx, version, app.get(), consoleMode);
@@ -125,4 +125,6 @@ public interface UpdateService {
 	void setOnAvailableVersion(Consumer<String> onAvailableVersion);
 
 	void setOnBusy(Consumer<Boolean> busy);
+
+	void timedCheck();
 }

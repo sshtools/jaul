@@ -81,4 +81,8 @@ public class NoUpdateService implements UpdateService {
 		return false;
 	}
 
+	@Override
+	public void timedCheck() {
+	}
+
 }

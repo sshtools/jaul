@@ -2,6 +2,8 @@ package com.sshtools.jaul;
 
 import java.io.IOException;
 import java.util.Objects;
+import java.util.concurrent.ScheduledFuture;
+import java.util.function.Function;
 import java.util.function.Supplier;
 
 import com.install4j.api.launcher.ApplicationLauncher;
@@ -39,14 +41,15 @@ public class Install4JUpdateService extends AbstractUpdateService {
 				withConsoleMode(consoleMode).
 				withLauncherId(app.getLauncherId()).
 				withUpdateUrl(app.getUpdatesUrl().get().replace("${phase}", context.getPhase().name().toLowerCase())).
-				onExit((e) -> System.exit(e)));
+				onExit((e) -> System.exit(e)), 
+				null);
 
 	}
 
 	private final Supplier<? extends AbstractInstall4JUpdaterBuilder<?, ?>> builderFactory;
 
-	public Install4JUpdateService(UpdateableAppContext context, Supplier<? extends AbstractInstall4JUpdaterBuilder<?, ?>> builderFactory) {
-		super(context);
+	public Install4JUpdateService(UpdateableAppContext context, Supplier<? extends AbstractInstall4JUpdaterBuilder<?, ?>> builderFactory, Function<Long, ScheduledFuture<?>> checkScheduler) {
+		super(context, checkScheduler);
 		this.builderFactory = builderFactory;
 	}
 	

@@ -7,7 +7,6 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.text.MessageFormat;
-import java.time.Duration;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -18,8 +17,6 @@ import java.util.prefs.Preferences;
 import java.util.stream.Collectors;
 
 import com.install4j.api.Util;
-import com.sshtools.jaul.Telemetry.TelemetryBuilder;
-import com.sshtools.jaul.TelemetryEvent.Type;
 import com.sshtools.jaul.UpdateDescriptor.MediaType;
 
 import uk.co.bithatch.nativeimage.annotations.OtherSerializable;
@@ -298,14 +295,6 @@ public class AppRegistry {
 	}
 
 	private void deregister(App app) {
-		var telem = telemetryForApp(app).build();
-		telem.event(telem.builder().withType(Type.DEREGISTER).withDescription("Application deregistered.").build());
-		telem.sendNow().ifPresent(t -> {
-			try {
-				t.join(Duration.ofSeconds(20).toMillis());
-			} catch (InterruptedException e) {
-			}
-		});
 		if (app.getScope() == Scope.SYSTEM) {
 			Logging.debug("De-registering as system wide application.");
 			deregister(app, getSystemPreferences());
@@ -313,10 +302,6 @@ public class AppRegistry {
 			Logging.debug("De-registering as user application.");
 			deregister(app, getUserPreferences());
 		}
-	}
-
-	private TelemetryBuilder telemetryForApp(App app) {
-		return TelemetryBuilder.builder().withApp(app);
 	}
 
 	public App get(Class<?> clazz) {
@@ -401,12 +386,6 @@ public class AppRegistry {
 
 	public App launch(Class<?> clazz) {
 		var app = get(clazz);
-		var telem = telemetryForApp(app).build();
-		telem.event(telem.builder().withType(Type.LAUNCH).withDescription("Application launched.").build());
-		Runtime.getRuntime()
-				.addShutdownHook(new Thread(() -> telem.event(
-						telem.builder().withType(Type.SHUTDOWN).withDescription("Application shutdown.").build()),
-						"TelemetryWrite"));
 		return app;
 	}
 	
@@ -462,12 +441,6 @@ public class AppRegistry {
 				throw new IllegalStateException("Failed to flush preferences for application registration.", bse);
 			}
 			
-			var telem = telemetryForApp(app).build();
-			telem.event(telem.builder().
-					withType(Type.REGISTER).
-					withPackaging(packaging).
-					withDescription("Application registered.").
-					build());
 			return app;
 		} else {
 			throw new IllegalArgumentException("Cannot register app, as system property 'install4j.installationDir' is "
