@@ -26,6 +26,7 @@ public class RegisterJaulAppAction extends AbstractInstallAction implements Jaul
 	private String updaterId = "${compiler:install4j.jaulUpdaterId}";
 	private String jaulAppId = "${compiler:install4j.jaulAppId}";
 	private String branches = "${compiler:install4j.jaulBranches}";
+	private boolean forceUser;
 	private AppCategory appCategory;
 
 	@Override
@@ -51,7 +52,7 @@ public class RegisterJaulAppAction extends AbstractInstallAction implements Jaul
 	                    getAppCategory(), 
 	                    Integer.parseInt(getUpdaterId()), MediaType.INSTALLER, 
 	                    context.getInstallationDirectory().getAbsolutePath(),
-	                    false, /*!Util.hasFullAdminRights(), */
+	                    isForceUser(), /*!Util.hasFullAdminRights(), */
 	                    AppRegistry.parseBranches(getBranches()));
 					
 //					if(Util.hasFullAdminRights()) {
@@ -142,6 +143,14 @@ public class RegisterJaulAppAction extends AbstractInstallAction implements Jaul
 //			}
     	}
     }
+
+    public boolean isForceUser() {
+        return replaceWithTextOverride("forceReinstall", this.forceUser);
+    }
+
+	public void setForceUser(boolean forceUser) {
+		this.forceUser = forceUser;
+	}
 
 	public String getUpdaterId() {
 		return replaceWithTextOverride("updaterId", replaceVariables(this.updaterId), String.class);
