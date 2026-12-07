@@ -2,7 +2,7 @@
 	<modelVersion>4.0.0</modelVersion>
 	<groupId>com.sshtools</groupId>
 	<artifactId>jaul</artifactId>
-	<version>0.9.25</version>
+	<version>0.9.26</version>
 	<name>Jadaptive Application Update Library</name>
 	<description>A library used across several JAdpative applications, it provides some common features based on Install4J Runtime. </description>
 	<properties>
@@ -41,7 +41,7 @@
 		<dependency>
 			<groupId>com.install4j</groupId>
 			<artifactId>install4j-runtime</artifactId>
-			<version>10.0.8</version>
+			<version>13.1.3</version>
 			<optional>true</optional>
 			<!-- MUST be provided, the runtime is added by I4J itself -->
 			<scope>provided</scope>
@@ -260,10 +260,6 @@
 			<releases>
 				<enabled>false</enabled>
 			</releases>
-		</repository>
-		<repository>
-			<id>ej-technologies</id>
-			<url>https://maven.ej-technologies.com/repository</url>
 		</repository>
 	</repositories>
 </project>
